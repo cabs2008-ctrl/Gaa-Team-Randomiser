@@ -3,244 +3,2457 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#1769aa">
+<meta name="theme-color" content="#146b3a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>GAA Team Randomiser</title>
+
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;font-family:Arial,sans-serif;background:#f3f5f7;color:#17202a}
-  .app{max-width:900px;margin:auto;padding:16px}
-  h1{margin:0 0 6px;font-size:28px}
-  h2{margin:0 0 12px}
-  .sub{color:#5d6873;margin-bottom:16px}
-  .card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  input,select,button{font:inherit}
-  input,select{width:100%;padding:11px;border:1px solid #cbd2d9;border-radius:9px;background:#fff}
-  button{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}
-  .primary{background:#1769aa;color:white}
-  .secondary{background:#e9eef2;color:#17202a}
-  .danger{background:#b42318;color:#fff}
-  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  .small{font-size:13px;color:#66727e}
-  table{width:100%;border-collapse:collapse}
-  th,td{padding:9px 6px;border-bottom:1px solid #e5e8eb;text-align:left}
-  th{font-size:13px;color:#66727e}
-  .teams{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .team{border:2px solid #d7dde3;border-radius:12px;padding:12px}
-  .team h3{margin:0 0 8px}
-  .player{padding:7px 0;border-bottom:1px solid #eee}
-  .player:last-child{border-bottom:0}
-  .pill{display:inline-block;padding:3px 7px;border-radius:20px;background:#edf2f6;font-size:12px;margin-left:5px}
-  .notice{padding:10px;border-radius:9px;background:#fff7df;margin-top:10px}
-  .success{background:#eaf7ee}
-  @media(max-width:650px){.grid,.teams{grid-template-columns:1fr}.app{padding:10px}h1{font-size:24px}}
-</style>
-
-<script>
-if ("serviceWorker" in navigator && location.protocol !== "file:") {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+:root {
+    --green:#146b3a;
+    --darkgreen:#0d4d2a;
+    --red:#b51f2e;
+    --light:#f5f7f6;
+    --line:#d9e0dc;
+    --dark:#17231d;
+    --muted:#65736c;
+    --amber:#f0ad2e;
 }
-</script>
+
+* {
+    box-sizing:border-box;
+}
+
+body {
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:var(--light);
+    color:var(--dark);
+}
+
+header {
+    background:linear-gradient(135deg,var(--green),var(--darkgreen));
+    color:white;
+    padding:18px 14px;
+    position:sticky;
+    top:0;
+    z-index:10;
+    box-shadow:0 2px 10px rgba(0,0,0,.15);
+}
+
+header .wrap {
+    max-width:1200px;
+    margin:auto;
+}
+
+h1 {
+    margin:0;
+    font-size:25px;
+}
+
+header p {
+    margin:5px 0 0;
+    font-size:13px;
+    opacity:.9;
+}
+
+main {
+    max-width:1200px;
+    margin:14px auto;
+    padding:0 12px;
+}
+
+.grid {
+    display:grid;
+    grid-template-columns:1fr 1.35fr;
+    gap:14px;
+}
+
+.card {
+    background:white;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:15px;
+    box-shadow:0 2px 8px rgba(0,0,0,.05);
+    margin-bottom:14px;
+}
+
+h2 {
+    font-size:18px;
+    margin:0 0 12px;
+    color:#10231a;
+}
+
+label {
+    display:block;
+    font-size:12px;
+    font-weight:bold;
+    color:#435149;
+    margin-bottom:5px;
+}
+
+input,
+select {
+    width:100%;
+    padding:10px 11px;
+    border:1px solid #cbd5cf;
+    border-radius:9px;
+    background:white;
+    font:inherit;
+}
+
+button {
+    border:0;
+    border-radius:9px;
+    padding:10px 12px;
+    font-weight:bold;
+    cursor:pointer;
+    font:inherit;
+}
+
+.btn {
+    background:var(--green);
+    color:white;
+}
+
+.btn.red {
+    background:var(--red);
+}
+
+.btn.gray {
+    background:#e9eeeb;
+    color:#1c2a22;
+}
+
+.btn.dark {
+    background:#10231a;
+    color:white;
+}
+
+.actions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:10px;
+}
+
+.small {
+    font-size:12px;
+    color:var(--muted);
+}
+
+.row {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:9px;
+}
+
+.row3 {
+    display:grid;
+    grid-template-columns:1.4fr 1fr 1fr;
+    gap:9px;
+}
+
+.team-settings {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:9px;
+}
+
+.team-management {
+    display:grid;
+    grid-template-columns:1.5fr 1fr auto auto;
+    gap:8px;
+    align-items:end;
+}
+
+.player-table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+}
+
+.player-table th {
+    text-align:left;
+    background:#edf3ef;
+    padding:8px;
+}
+
+.player-table td {
+    padding:7px 5px;
+    border-bottom:1px solid #e8ece9;
+    vertical-align:middle;
+}
+
+.player-table input,
+.player-table select {
+    padding:7px;
+    font-size:12px;
+}
+
+.notice {
+    padding:10px;
+    border-radius:9px;
+    background:#eef6f1;
+    color:#205936;
+    font-size:12px;
+    margin-top:9px;
+}
+
+.warning {
+    padding:10px;
+    border-radius:9px;
+    background:#fff0f0;
+    color:#9d2020;
+    font-size:12px;
+    margin-top:9px;
+}
+
+.empty {
+    padding:20px;
+    text-align:center;
+    color:#748078;
+    border:1px dashed #cbd5cf;
+    border-radius:10px;
+}
+
+.results {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+
+.team {
+    border:2px solid var(--green);
+    border-radius:13px;
+    overflow:hidden;
+}
+
+.team:nth-child(2) {
+    border-color:var(--red);
+}
+
+.team h3 {
+    margin:0;
+    padding:11px;
+    background:#edf7f0;
+}
+
+.team:nth-child(2) h3 {
+    background:#fff0f1;
+}
+
+.team ul {
+    list-style:none;
+    padding:8px 12px;
+    margin:0;
+}
+
+.team li {
+    padding:7px 2px;
+    border-bottom:1px solid #eee;
+}
+
+.team li:last-child {
+    border-bottom:0;
+}
+
+.badge {
+    float:right;
+    font-size:11px;
+    color:#66736d;
+}
+
+.status {
+    display:inline-block;
+    padding:4px 7px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:bold;
+}
+
+.available {
+    background:#dff2e7;
+    color:#176437;
+}
+
+.injured {
+    background:#fff0c9;
+    color:#7b5600;
+}
+
+.unavailable {
+    background:#ffe3e3;
+    color:#9d2020;
+}
+
+.summary-grid {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+}
+
+.summary-box {
+    background:#edf3ef;
+    padding:10px;
+    border-radius:9px;
+    text-align:center;
+}
+
+.summary-box strong {
+    display:block;
+    font-size:20px;
+    color:var(--green);
+}
+
+footer {
+    max-width:1200px;
+    margin:auto;
+    padding:0 12px 30px;
+    color:#78847e;
+    font-size:11px;
+}
+
+@media(max-width:850px) {
+
+    .grid {
+        grid-template-columns:1fr;
+    }
+
+    .team-management {
+        grid-template-columns:1fr 1fr;
+    }
+
+    .results {
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:600px) {
+
+    h1 {
+        font-size:21px;
+    }
+
+    .row,
+    .row3,
+    .team-settings,
+    .team-management {
+        grid-template-columns:1fr;
+    }
+
+    .summary-grid {
+        grid-template-columns:1fr 1fr;
+    }
+
+    .card {
+        padding:12px;
+    }
+
+    .actions button {
+        flex:1 1 45%;
+    }
+
+    .player-table {
+        font-size:11px;
+    }
+}
+</style>
 </head>
+
 <body>
-<div class="app">
-  <h1>GAA Team Randomiser</h1>
-  <div class="sub">Build two balanced teams, generate new combinations, and share them.</div>
 
-  <div class="card">
-    <h2>1. Squad</h2>
-    <div class="grid">
-      <div>
-        <label>Player name</label>
-        <input id="name" placeholder="e.g. John Murphy">
-      </div>
-      <div>
-        <label>Position</label>
-        <select id="position">
-          <option>Goalkeeper</option><option>Defender</option><option>Midfielder</option><option>Forward</option>
-        </select>
-      </div>
-      <div>
-        <label>Rating (1–10)</label>
-        <input id="rating" type="number" min="1" max="10" value="5">
-      </div>
-    </div>
-    <div class="actions">
-      <button class="primary" onclick="addPlayer()">Add Player</button>
-      <button class="secondary" onclick="loadExample()">Load Example Squad</button>
-      <button class="danger" onclick="clearSquad()">Clear Squad</button>
-    </div>
-    <div id="squadCount" class="small"></div>
-    <div id="squadTable"></div>
-  </div>
+<header>
+<div class="wrap">
+<h1>🏐 GAA Team Randomiser</h1>
+<p>Manage squads • balance positions & ratings • avoid repeat pairings</p>
+</div>
+</header>
 
-  <div class="card">
-    <h2>2. Team settings</h2>
-    <div class="grid">
-      <div>
-        <label>Players per team</label>
-        <select id="teamSize">
-          <option value="5">5</option><option value="7">7</option><option value="9">9</option>
-          <option value="11">11</option><option value="13">13</option><option value="15" selected>15</option>
-        </select>
-      </div>
-      <div>
-        <label>Balance by</label>
-        <select id="balanceMode">
-          <option value="positionRating">Position + Rating</option>
-          <option value="position">Position only</option>
-          <option value="rating">Rating only</option>
-          <option value="random">Pure random</option>
-        </select>
-      </div>
-    </div>
-    <div class="actions">
-      <button class="primary" onclick="generateTeams()">Generate Teams</button>
-      <button class="secondary" onclick="copyTeams()">Copy Teams</button>
-      <button class="secondary" onclick="shareTeams()">Share to WhatsApp / Apps</button>
-    </div>
-    <div id="message"></div>
-  </div>
+<main>
 
-  <div class="card">
-    <h2>3. Teams</h2>
-    <div id="teams" class="teams">
-      <div class="small">Add your squad and press Generate Teams.</div>
-    </div>
-  </div>
+<!-- TEAM MANAGEMENT -->
 
-  <div class="card">
-    <h2>4. Previous combinations</h2>
-    <div class="small">The app remembers recent pairings on this device and penalises repeated pairings when generating again.</div>
-    <div id="history"></div>
-    <div class="actions"><button class="secondary" onclick="clearHistory()">Clear Combination History</button></div>
-  </div>
+<div class="card">
+
+<h2>Team Management</h2>
+
+<div class="team-management">
+
+<div>
+<label>Current Squad</label>
+<select id="teamSelect"></select>
 </div>
 
+<div>
+<label>Team Name</label>
+<input id="teamNameInput" placeholder="Team name">
+</div>
+
+<button class="btn" id="renameTeam">Rename</button>
+
+<button class="btn red" id="deleteTeam">Delete</button>
+
+</div>
+
+<div class="actions">
+
+<button class="btn" id="newTeam">
++ New Team
+</button>
+
+<button class="btn gray" id="duplicateTeam">
+Duplicate Team
+</button>
+
+<button class="btn gray" id="clearHistory">
+Clear Pairing History
+</button>
+
+<button class="btn red" id="clearSquad">
+Clear Squad
+</button>
+
+</div>
+
+<div class="notice">
+
+Each squad is saved separately on this device.
+
+Players marked Injured or Unavailable remain in the squad but are not selected when teams are generated.
+
+</div>
+
+</div>
+
+
+<div class="grid">
+
+<!-- LEFT SIDE -->
+
+<section>
+
+<!-- ADD PLAYER -->
+
+<div class="card">
+
+<h2>Add Player</h2>
+
+<div class="row3">
+
+<div>
+<label>Name</label>
+<input id="playerName" placeholder="Player name">
+</div>
+
+<div>
+<label>Position</label>
+
+<select id="playerPos">
+
+<option>Goalkeeper</option>
+<option>Defender</option>
+<option>Midfielder</option>
+<option>Forward</option>
+
+</select>
+
+</div>
+
+<div>
+<label>Rating 1–100</label>
+<input id="playerRating" type="number" min="1" max="100" value="70">
+</div>
+
+</div>
+
+
+<div class="row" style="margin-top:9px">
+
+<div>
+
+<label>Jersey Number</label>
+
+<input id="playerNumber"
+type="number"
+min="1"
+max="99"
+placeholder="Optional">
+
+</div>
+
+
+<div>
+
+<label>Status</label>
+
+<select id="playerStatus">
+
+<option value="available">Available</option>
+<option value="injured">Injured</option>
+<option value="unavailable">Unavailable</option>
+
+</select>
+
+</div>
+
+</div>
+
+
+<div class="actions">
+
+<button class="btn" id="addPlayer">
+Add Player
+</button>
+
+<button class="btn gray" id="loadExample">
+Load Example Squad
+</button>
+
+</div>
+
+</div>
+
+
+<!-- PLAYER LIST -->
+
+<div class="card">
+
+<h2>
+Squad Players
+<span class="small" id="playerCount"></span>
+</h2>
+
+<div id="playerList"></div>
+
+</div>
+
+</section>
+
+
+<!-- RIGHT SIDE -->
+
+<section>
+
+<!-- SETTINGS -->
+
+<div class="card">
+
+<h2>Team Settings</h2>
+
+<div class="team-settings">
+
+<div>
+
+<label>Players Per Team</label>
+
+<select id="teamSize">
+
+<option>5</option>
+<option>7</option>
+<option>9</option>
+<option>11</option>
+<option>13</option>
+<option selected>15</option>
+
+</select>
+
+</div>
+
+
+<div>
+
+<label>Balance Method</label>
+
+<select id="balanceMode">
+
+<option value="both">
+Position + Rating
+</option>
+
+<option value="position">
+Position Only
+</option>
+
+<option value="rating">
+Rating Only
+</option>
+
+<option value="random">
+Pure Random
+</option>
+
+</select>
+
+</div>
+
+</div>
+
+
+<div class="actions">
+
+<button class="btn dark" id="generate">
+⚡ Generate Teams
+</button>
+
+<button class="btn gray" id="resetResults">
+Reset Results
+</button>
+
+</div>
+
+<div id="message"></div>
+
+</div>
+
+
+<!-- RESULTS -->
+
+<div class="card">
+
+<h2>Generated Teams</h2>
+
+<div id="results" class="empty">
+
+Choose your team size and press Generate Teams.
+
+</div>
+
+
+<div class="actions" id="shareActions" style="display:none">
+
+<button class="btn" id="copyTeams">
+Copy Teams
+</button>
+
+<button class="btn" id="shareTeams">
+Share / WhatsApp
+</button>
+
+</div>
+
+</div>
+
+
+<!-- SUMMARY -->
+
+<div class="card">
+
+<h2>Current Squad Summary</h2>
+
+<div id="summary"></div>
+
+</div>
+
+</section>
+
+</div>
+
+</main>
+
+<footer>
+
+GAA Team Randomiser • Squad information is stored locally in your browser.
+
+</footer>
+
+
 <script>
-let squad = JSON.parse(localStorage.getItem('gaaSquad') || '[]');
-let history = JSON.parse(localStorage.getItem('gaaHistory') || '[]');
-let currentTeams = null;
 
-const positions = ["Goalkeeper","Defender","Midfielder","Forward"];
+/* =========================================================
+   GAA TEAM RANDOMISER
+   ========================================================= */
 
-function save(){localStorage.setItem('gaaSquad',JSON.stringify(squad));localStorage.setItem('gaaHistory',JSON.stringify(history));}
+const STORAGE_KEY = "gaaTeamsV3";
 
-function addPlayer(){
-  const name=document.getElementById('name').value.trim();
-  const position=document.getElementById('position').value;
-  const rating=Math.max(1,Math.min(10,Number(document.getElementById('rating').value)||5));
-  if(!name){alert("Enter a player name.");return;}
-  squad.push({id:Date.now()+Math.random(),name,position,rating});
-  document.getElementById('name').value="";
-  save(); renderSquad();
+let teams = loadTeams();
+
+let currentId = teams[0].id;
+
+let lastResult = null;
+
+
+/* =========================================================
+   BASIC FUNCTIONS
+   ========================================================= */
+
+function createId(prefix) {
+
+    return prefix +
+        "_" +
+        Date.now().toString(36) +
+        Math.random().toString(36).substring(2,8);
+
 }
 
-function removePlayer(id){
-  squad=squad.filter(p=>p.id!==id); save(); renderSquad();
+
+function createTeam(name) {
+
+    return {
+
+        id:createId("team"),
+
+        name:name || "My Team",
+
+        players:[],
+
+        history:[]
+
+    };
+
 }
 
-function loadExample(){
-  const names=["Aidan","Ben","Ciaran","Darragh","Eoin","Fionn","Gavin","Jack","James","Liam","Mark","Niall","Oisin","Paul","Ronan","Sean","Tom","Conor","Brian","David","Kevin","Luke","Mikey","Noel","Padraig","Ryan","Sam","Shane","Cathal","Colm"];
-  squad=names.map((name,i)=>({id:Date.now()+i,name,position:positions[i%4],rating:5+(i%6===0?2:i%3===0?1:0)}));
-  save();renderSquad();
-}
 
-function clearSquad(){if(confirm("Clear the entire squad?")){squad=[];save();renderSquad();}}
-function clearHistory(){history=[];save();renderHistory();}
+function loadTeams() {
 
-function renderSquad(){
-  document.getElementById('squadCount').textContent=`${squad.length} player${squad.length===1?'':'s'} in squad`;
-  const div=document.getElementById('squadTable');
-  if(!squad.length){div.innerHTML='<p class="small">No players added yet.</p>';return;}
-  div.innerHTML=`<table><tr><th>Player</th><th>Position</th><th>Rating</th><th></th></tr>`+
-    squad.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.position}</td><td>${p.rating}</td><td><button class="danger" style="padding:6px 9px" onclick="removePlayer(${p.id})">Remove</button></td></tr>`).join('')+
-    '</table>';
-}
+    try {
 
-function pairKey(a,b){return [a,b].sort().join('|');}
+        const saved =
+            JSON.parse(localStorage.getItem(STORAGE_KEY));
 
-function scoreSplit(A,B,mode){
-  let score=0;
-  if(mode==='rating'||mode==='positionRating'){
-    const ar=A.reduce((s,p)=>s+p.rating,0), br=B.reduce((s,p)=>s+p.rating,0);
-    score += Math.abs(ar-br)*8;
-  }
-  if(mode==='position'||mode==='positionRating'){
-    for(const pos of positions){
-      const ac=A.filter(p=>p.position===pos).length, bc=B.filter(p=>p.position===pos).length;
-      score += Math.abs(ac-bc)*18;
+        if (Array.isArray(saved) && saved.length > 0) {
+
+            return saved;
+
+        }
+
+    } catch(error) {
+
+        console.log("Could not load teams.");
+
     }
-  }
-  if(history.length){
-    const past=new Set(history);
-    for(const a of A) for(const b of B) if(past.has(pairKey(a.id,b.id))) score+=10;
-  }
-  return score;
+
+    return [createTeam("My Team")];
+
 }
 
-function generateTeams(){
-  const size=Number(document.getElementById('teamSize').value);
-  const mode=document.getElementById('balanceMode').value;
-  if(squad.length < size*2){showMsg(`You need at least ${size*2} players for two teams of ${size}. You currently have ${squad.length}.`);return;}
-  let players=[...squad].sort(()=>Math.random()-.5);
-  let best=null,bestScore=Infinity;
-  const iterations=mode==='random'?1:3000;
-  for(let i=0;i<iterations;i++){
-    players=[...squad].sort(()=>Math.random()-.5);
-    const A=players.slice(0,size),B=players.slice(size,size*2);
-    const sc=scoreSplit(A,B,mode);
-    if(sc<bestScore){bestScore=sc;best={A,B};}
-  }
-  currentTeams=best;
-  const newPairs=best.A.flatMap(a=>best.B.map(b=>pairKey(a.id,b.id)));
-  history=[...history,...newPairs].slice(-3000);
-  save();renderTeams();renderHistory();
-  showMsg("New teams generated. Repeated pairings are penalised so combinations change over time.","success");
+
+function saveTeams() {
+
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(teams)
+    );
+
 }
 
-function renderTeams(){
-  if(!currentTeams)return;
-  document.getElementById('teams').innerHTML=[['Team A',currentTeams.A],['Team B',currentTeams.B]].map(([title,arr])=>{
-    const total=arr.reduce((s,p)=>s+p.rating,0);
-    return `<div class="team"><h3>${title}</h3><div class="small">Rating total: ${total}</div>`+
-      arr.map((p,i)=>`<div class="player"><b>${i+1}. ${esc(p.name)}</b><span class="pill">${p.position}</span><span class="pill">${p.rating}/10</span></div>`).join('')+
-      '</div>';
-  }).join('');
+
+function getCurrentTeam() {
+
+    return teams.find(
+        team => team.id === currentId
+    ) || teams[0];
+
 }
 
-function renderHistory(){
-  const div=document.getElementById('history');
-  const recent=history.slice(-10);
-  div.innerHTML=recent.length?`<p class="small">${recent.length} recent pairing records stored. The more you generate, the more the app tries to avoid repeating player-v-player combinations.</p>`:
-    '<p class="small">No history yet.</p>';
+
+function escapeHtml(value) {
+
+    return String(value ?? "")
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+
 }
 
-function showMsg(t,cls='notice'){document.getElementById('message').innerHTML=`<div class="notice ${cls}">${esc(t)}</div>`;}
 
-function teamText(){
-  if(!currentTeams)return "Generate teams first.";
-  const make=(name,a)=>name+"\\n"+a.map((p,i)=>`${i+1}. ${p.name} — ${p.position}`).join("\\n");
-  return make("TEAM A",currentTeams.A)+"\\n\\n"+make("TEAM B",currentTeams.B);
+/* =========================================================
+   RENDER EVERYTHING
+   ========================================================= */
+
+function render() {
+
+    const team = getCurrentTeam();
+
+    document.getElementById("teamSelect").innerHTML =
+        teams.map(t => {
+
+            return `
+            <option
+                value="${t.id}"
+                ${t.id === team.id ? "selected" : ""}
+            >
+                ${escapeHtml(t.name)}
+            </option>
+            `;
+
+        }).join("");
+
+
+    document.getElementById("teamNameInput").value =
+        team.name;
+
+
+    document.getElementById("playerCount").textContent =
+        "(" + team.players.length + " players)";
+
+
+    renderPlayers();
+
+    renderSummary();
+
 }
 
-async function copyTeams(){
-  const text=teamText();
-  try{await navigator.clipboard.writeText(text);showMsg("Teams copied to clipboard. You can paste them into WhatsApp.","success");}
-  catch(e){prompt("Copy the teams from here:",text);}
+
+/* =========================================================
+   PLAYER LIST
+   ========================================================= */
+
+function renderPlayers() {
+
+    const team = getCurrentTeam();
+
+    const container =
+        document.getElementById("playerList");
+
+
+    if (team.players.length === 0) {
+
+        container.innerHTML = `
+        <div class="empty">
+        No players yet.<br><br>
+        Add players above or load the example squad.
+        </div>
+        `;
+
+        return;
+
+    }
+
+
+    container.innerHTML = `
+
+    <div style="overflow:auto">
+
+    <table class="player-table">
+
+    <thead>
+
+    <tr>
+
+    <th>Name</th>
+    <th>Position</th>
+    <th>Rating</th>
+    <th>Jersey</th>
+    <th>Status</th>
+    <th></th>
+
+    </tr>
+
+    </thead>
+
+    <tbody>
+
+    ${team.players.map(player => `
+
+    <tr data-id="${player.id}">
+
+    <td>
+
+    <input
+        class="edit-name"
+        value="${escapeHtml(player.name)}"
+    >
+
+    </td>
+
+
+    <td>
+
+    <select class="edit-position">
+
+    ${[
+        "Goalkeeper",
+        "Defender",
+        "Midfielder",
+        "Forward"
+    ].map(position => `
+
+        <option
+            ${player.position === position ? "selected" : ""}
+        >
+            ${position}
+        </option>
+
+    `).join("")}
+
+    </select>
+
+    </td>
+
+
+    <td>
+
+    <input
+        class="edit-rating"
+        type="number"
+        min="1"
+        max="100"
+        value="${player.rating}"
+    >
+
+    </td>
+
+
+    <td>
+
+    <input
+        class="edit-number"
+        type="number"
+        min="1"
+        max="99"
+        value="${player.number || ""}"
+    >
+
+    </td>
+
+
+    <td>
+
+    <select class="edit-status">
+
+    <option
+        value="available"
+        ${player.status === "available" ? "selected" : ""}
+    >
+        Available
+    </option>
+
+    <option
+        value="injured"
+        ${player.status === "injured" ? "selected" : ""}
+    >
+        Injured
+    </option>
+
+    <option
+        value="unavailable"
+        ${player.status === "unavailable" ? "selected" : ""}
+    >
+        Unavailable
+    </option>
+
+    </select>
+
+    </td>
+
+
+    <td>
+
+    <button
+        class="btn red delete-player"
+    >
+        Delete
+    </button>
+
+    </td>
+
+    </tr>
+
+    `).join("")}
+
+    </tbody>
+
+    </table>
+
+    </div>
+
+    <div class="small" style="margin-top:8px">
+
+    Edit any player directly. Changes are saved automatically.
+
+    </div>
+
+    `;
+
 }
 
-async function shareTeams(){
-  const text=teamText();
-  if(navigator.share){try{await navigator.share({title:"GAA Teams",text});}catch(e){}}
-  else {copyTeams();}
+
+/* =========================================================
+   SUMMARY
+   ========================================================= */
+
+function renderSummary() {
+
+    const team = getCurrentTeam();
+
+    const players = team.players;
+
+    const available =
+        players.filter(
+            p => p.status === "available"
+        ).length;
+
+    const injured =
+        players.filter(
+            p => p.status === "injured"
+        ).length;
+
+    const unavailable =
+        players.filter(
+            p => p.status === "unavailable"
+        ).length;
+
+
+    const goalkeepers =
+        players.filter(
+            p => p.position === "Goalkeeper"
+        ).length;
+
+    const defenders =
+        players.filter(
+            p => p.position === "Defender"
+        ).length;
+
+    const midfielders =
+        players.filter(
+            p => p.position === "Midfielder"
+        ).length;
+
+    const forwards =
+        players.filter(
+            p => p.position === "Forward"
+        ).length;
+
+
+    document.getElementById("summary").innerHTML = `
+
+    <div class="summary-grid">
+
+    <div class="summary-box">
+    <strong>${players.length}</strong>
+    Total
+    </div>
+
+    <div class="summary-box">
+    <strong>${available}</strong>
+    Available
+    </div>
+
+    <div class="summary-box">
+    <strong>${injured}</strong>
+    Injured
+    </div>
+
+    <div class="summary-box">
+    <strong>${unavailable}</strong>
+    Unavailable
+    </div>
+
+    </div>
+
+    <br>
+
+    <div class="small">
+
+    Goalkeepers: ${goalkeepers}
+    • Defenders: ${defenders}
+    • Midfielders: ${midfielders}
+    • Forwards: ${forwards}
+
+    <br><br>
+
+    Saved pairing records:
+    ${team.history.length}
+
+    </div>
+
+    `;
+
 }
 
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
-renderSquad();renderHistory();
+/* =========================================================
+   MESSAGES
+   ========================================================= */
+
+function showMessage(text, good = true) {
+
+    const message =
+        document.getElementById("message");
+
+
+    if (!text) {
+
+        message.innerHTML = "";
+
+        return;
+
+    }
+
+
+    message.innerHTML = `
+
+    <div class="${good ? "notice" : "warning"}">
+
+    ${escapeHtml(text)}
+
+    </div>
+
+    `;
+
+}
+
+
+/* =========================================================
+   ADD PLAYER
+   ========================================================= */
+
+function addPlayer() {
+
+    const name =
+        document.getElementById("playerName")
+        .value
+        .trim();
+
+
+    if (!name) {
+
+        showMessage(
+            "Please enter a player name.",
+            false
+        );
+
+        return;
+
+    }
+
+
+    let rating =
+        Number(
+            document.getElementById("playerRating").value
+        ) || 70;
+
+
+    rating =
+        Math.max(
+            1,
+            Math.min(100,rating)
+        );
+
+
+    const number =
+        Number(
+            document.getElementById("playerNumber").value
+        ) || "";
+
+
+    const player = {
+
+        id:createId("player"),
+
+        name:name,
+
+        position:
+            document.getElementById("playerPos").value,
+
+        rating:rating,
+
+        number:number,
+
+        status:
+            document.getElementById("playerStatus").value
+
+    };
+
+
+    getCurrentTeam()
+        .players
+        .push(player);
+
+
+    saveTeams();
+
+    document.getElementById("playerName").value = "";
+
+    document.getElementById("playerNumber").value = "";
+
+    render();
+
+    showMessage(
+        name + " added to the squad."
+    );
+
+}
+
+
+/* =========================================================
+   EXAMPLE SQUAD
+   ========================================================= */
+
+function loadExampleSquad() {
+
+    const names = [
+
+        "Aidan Murphy",
+        "Brian Kelly",
+        "Ciaran Doyle",
+        "Darragh Ryan",
+        "Eoin Byrne",
+        "Fintan Walsh",
+        "Gavin O'Connor",
+        "Hugh McCarthy",
+        "Jack Nolan",
+        "Kieran O'Brien",
+        "Liam Farrell",
+        "Mark Brennan",
+        "Niall Casey",
+        "Oisin Ryan",
+        "Padraig Kelly",
+        "Ronan Doyle",
+        "Sean Byrne",
+        "Tommy Walsh",
+        "Conor Murphy",
+        "David Ryan",
+        "Evan Kelly",
+        "James O'Neill",
+        "Kevin Doyle",
+        "Luke Murphy",
+        "Michael Casey",
+        "Noah Byrne",
+        "Patrick Ryan",
+        "Ross Kelly",
+        "Shane Doyle",
+        "Thomas O'Brien"
+
+    ];
+
+
+    const positions = [
+
+        "Goalkeeper",
+        "Defender",
+        "Defender",
+        "Defender",
+        "Defender",
+        "Defender",
+        "Midfielder",
+        "Midfielder",
+        "Midfielder",
+        "Midfielder",
+        "Midfielder",
+        "Midfielder",
+        "Forward",
+        "Forward",
+        "Forward",
+        "Forward",
+        "Forward",
+        "Forward",
+        "Defender",
+        "Defender",
+        "Midfielder",
+        "Midfielder",
+        "Forward",
+        "Forward",
+        "Defender",
+        "Midfielder",
+        "Forward",
+        "Forward",
+        "Defender",
+        "Midfielder"
+
+    ];
+
+
+    const team = getCurrentTeam();
+
+
+    if (team.players.length > 0) {
+
+        if (!confirm(
+            "This will replace the current squad with the example squad. Continue?"
+        )) {
+
+            return;
+
+        }
+
+    }
+
+
+    team.players =
+        names.map((name,index) => {
+
+            return {
+
+                id:createId("player"),
+
+                name:name,
+
+                position:positions[index],
+
+                rating:
+                    65 + ((index * 7) % 31),
+
+                number:index + 1,
+
+                status:"available"
+
+            };
+
+        });
+
+
+    team.history = [];
+
+    saveTeams();
+
+    lastResult = null;
+
+    render();
+
+    renderResults();
+
+    showMessage(
+        "Example squad loaded. You can edit or delete any player."
+    );
+
+}
+
+
+/* =========================================================
+   PAIRING HISTORY
+   ========================================================= */
+
+function pairKey(playerA,playerB) {
+
+    return [
+
+        playerA,
+        playerB
+
+    ].sort().join("|");
+
+}
+
+
+/* =========================================================
+   GENERATE TEAMS
+   ========================================================= */
+
+function generateTeams() {
+
+    const team = getCurrentTeam();
+
+
+    const teamSize =
+        Number(
+            document.getElementById("teamSize").value
+        );
+
+
+    const mode =
+        document.getElementById("balanceMode").value;
+
+
+    const available =
+        team.players.filter(
+            p => p.status === "available"
+        );
+
+
+    const required =
+        teamSize * 2;
+
+
+    if (available.length < required) {
+
+        showMessage(
+
+            "You need at least " +
+            required +
+            " available players. You currently have " +
+            available.length +
+            ".",
+
+            false
+
+        );
+
+        return;
+
+    }
+
+
+    let best = null;
+
+    let bestScore = Infinity;
+
+
+    const history =
+        new Set(team.history);
+
+
+    const ratingAverage = players => {
+
+        if (!players.length) return 0;
+
+        return players.reduce(
+            (sum,p) => sum + p.rating,
+            0
+        ) / players.length;
+
+    };
+
+
+    for (
+        let attempt = 0;
+        attempt < (mode === "random" ? 500 : 3000);
+        attempt++
+    ) {
+
+
+        const shuffled =
+            [...available].sort(
+                () => Math.random() - .5
+            );
+
+
+        const A =
+            shuffled.slice(0,teamSize);
+
+
+        const B =
+            shuffled.slice(teamSize,required);
+
+
+        let score = 0;
+
+
+        /* RATING BALANCE */
+
+        if (
+            mode === "both" ||
+            mode === "rating"
+        ) {
+
+            score +=
+                Math.abs(
+                    ratingAverage(A) -
+                    ratingAverage(B)
+                ) * 7;
+
+        }
+
+
+        /* POSITION BALANCE */
+
+        if (
+            mode === "both" ||
+            mode === "position"
+        ) {
+
+            const positions = [
+
+                "Goalkeeper",
+                "Defender",
+                "Midfielder",
+                "Forward"
+
+            ];
+
+
+            for (const position of positions) {
+
+                const aCount =
+                    A.filter(
+                        p => p.position === position
+                    ).length;
+
+
+                const bCount =
+                    B.filter(
+                        p => p.position === position
+                    ).length;
+
+
+                score +=
+                    Math.abs(aCount - bCount) * 12;
+
+            }
+
+        }
+
+
+        /* PREVIOUS PAIRINGS */
+
+        for (const a of A) {
+
+            for (const b of B) {
+
+                if (
+                    history.has(
+                        pairKey(a.id,b.id)
+                    )
+                ) {
+
+                    score += 3;
+
+                }
+
+            }
+
+        }
+
+
+        if (score < bestScore) {
+
+            bestScore = score;
+
+            best = [A,B];
+
+
+            if (score === 0) {
+
+                break;
+
+            }
+
+        }
+
+    }
+
+
+    if (!best) {
+
+        showMessage(
+            "Unable to generate teams.",
+            false
+        );
+
+        return;
+
+    }
+
+
+    const A = best[0];
+
+    const B = best[1];
+
+
+    /* SAVE NEW PAIRINGS */
+
+    const newPairs = [];
+
+
+    for (const a of A) {
+
+        for (const b of B) {
+
+            newPairs.push(
+                pairKey(a.id,b.id)
+            );
+
+        }
+
+    }
+
+
+    team.history =
+        team.history
+            .concat(newPairs)
+            .slice(-3000);
+
+
+    saveTeams();
+
+
+    lastResult = {
+
+        A:A,
+
+        B:B,
+
+        score:bestScore,
+
+        size:teamSize,
+
+        teamName:team.name
+
+    };
+
+
+    render();
+
+    renderResults();
+
+
+    showMessage(
+
+        "Teams generated from " +
+        available.length +
+        " available players."
+
+    );
+
+}
+
+
+/* =========================================================
+   DISPLAY RESULTS
+   ========================================================= */
+
+function renderResults() {
+
+    const results =
+        document.getElementById("results");
+
+
+    const shareActions =
+        document.getElementById("shareActions");
+
+
+    if (!lastResult) {
+
+        results.className = "empty";
+
+        results.innerHTML =
+            "Choose your team size and press Generate Teams.";
+
+        shareActions.style.display = "none";
+
+        return;
+
+    }
+
+
+    function makeTeam(players,title) {
+
+        const totalRating =
+            players.reduce(
+                (sum,p) => sum + p.rating,
+                0
+            );
+
+
+        return `
+
+        <div class="team">
+
+        <h3>
+
+        ${title}
+
+        <span class="badge">
+
+        Rating:
+        ${totalRating}
+
+        </span>
+
+        </h3>
+
+
+        <ul>
+
+        ${players.map((player,index) => `
+
+        <li>
+
+        ${index + 1}.
+        ${escapeHtml(player.name)}
+
+        ${
+            player.number
+            ? `<span class="badge">#${player.number}</span>`
+            : ""
+        }
+
+        <br>
+
+        <span class="small">
+
+        ${player.position}
+        •
+        ${player.rating}/100
+
+        </span>
+
+        </li>
+
+        `).join("")}
+
+        </ul>
+
+        </div>
+
+        `;
+
+    }
+
+
+    results.className = "results";
+
+
+    results.innerHTML =
+
+        makeTeam(lastResult.A,"Team 1") +
+
+        makeTeam(lastResult.B,"Team 2");
+
+
+    shareActions.style.display = "flex";
+
+}
+
+
+/* =========================================================
+   TEAM TEXT FOR WHATSAPP
+   ========================================================= */
+
+function getTeamText() {
+
+    if (!lastResult) {
+
+        return "";
+
+    }
+
+
+    function formatTeam(players,title) {
+
+        return (
+
+            title +
+            "\n" +
+
+            players.map(
+                (player,index) => {
+
+                    return (
+
+                        (index + 1) +
+                        ". " +
+                        player.name +
+
+                        (
+                            player.number
+                            ? " (#" +
+                              player.number +
+                              ")"
+                            : ""
+                        )
+
+                    );
+
+                }
+            ).join("\n")
+
+        );
+
+    }
+
+
+    return (
+
+        lastResult.teamName +
+
+        "\n\n" +
+
+        formatTeam(
+            lastResult.A,
+            "TEAM 1"
+        ) +
+
+        "\n\n" +
+
+        formatTeam(
+            lastResult.B,
+            "TEAM 2"
+        )
+
+    );
+
+}
+
+
+/* =========================================================
+   COPY TEAMS
+   ========================================================= */
+
+async function copyTeams() {
+
+    const text = getTeamText();
+
+
+    if (!text) return;
+
+
+    try {
+
+        await navigator.clipboard.writeText(text);
+
+        showMessage(
+            "Teams copied to clipboard."
+        );
+
+    } catch(error) {
+
+        showMessage(
+            "Copy was blocked by the browser. Use Share instead.",
+            false
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   SHARE / WHATSAPP
+   ========================================================= */
+
+async function shareTeams() {
+
+    const text = getTeamText();
+
+
+    if (!text) return;
+
+
+    if (navigator.share) {
+
+        try {
+
+            await navigator.share({
+
+                title:
+                    lastResult.teamName +
+                    " Teams",
+
+                text:text
+
+            });
+
+        } catch(error) {
+
+            console.log("Share cancelled.");
+
+        }
+
+    } else {
+
+        try {
+
+            await navigator.clipboard.writeText(text);
+
+            showMessage(
+                "Teams copied. You can paste them into WhatsApp."
+            );
+
+        } catch(error) {
+
+            showMessage(
+                "Please copy the teams manually.",
+                false
+            );
+
+        }
+
+    }
+
+}
+
+
+/* =========================================================
+   TEAM SWITCHING
+   ========================================================= */
+
+document
+.getElementById("teamSelect")
+.addEventListener("change",function() {
+
+    currentId = this.value;
+
+    lastResult = null;
+
+    render();
+
+    renderResults();
+
+    showMessage("");
+
+});
+
+
+/* =========================================================
+   ADD PLAYER BUTTON
+   ========================================================= */
+
+document
+.getElementById("addPlayer")
+.addEventListener(
+    "click",
+    addPlayer
+);
+
+
+/* =========================================================
+   EXAMPLE BUTTON
+   ========================================================= */
+
+document
+.getElementById("loadExample")
+.addEventListener(
+    "click",
+    loadExampleSquad
+);
+
+
+/* =========================================================
+   NEW TEAM
+   ========================================================= */
+
+document
+.getElementById("newTeam")
+.addEventListener(
+    "click",
+    function() {
+
+        const name =
+            prompt(
+                "Enter the new team name:",
+                "New Team"
+            );
+
+
+        if (!name || !name.trim()) {
+
+            return;
+
+        }
+
+
+        const newTeam =
+            createTeam(name.trim());
+
+
+        teams.push(newTeam);
+
+        currentId = newTeam.id;
+
+        lastResult = null;
+
+        saveTeams();
+
+        render();
+
+        renderResults();
+
+        showMessage(
+            "New squad created."
+        );
+
+    }
+);
+
+
+/* =========================================================
+   RENAME TEAM
+   ========================================================= */
+
+document
+.getElementById("renameTeam")
+.addEventListener(
+    "click",
+    function() {
+
+        const name =
+            document
+            .getElementById("teamNameInput")
+            .value
+            .trim();
+
+
+        if (!name) {
+
+            showMessage(
+                "Enter a team name.",
+                false
+            );
+
+            return;
+
+        }
+
+
+        getCurrentTeam().name = name;
+
+        saveTeams();
+
+        render();
+
+        showMessage(
+            "Team renamed."
+        );
+
+    }
+);
+
+
+/* =========================================================
+   DELETE TEAM
+   ========================================================= */
+
+document
+.getElementById("deleteTeam")
+.addEventListener(
+    "click",
+    function() {
+
+        if (teams.length === 1) {
+
+            showMessage(
+
+                "You must keep at least one squad. Use Clear Squad if you want an empty squad.",
+
+                false
+
+            );
+
+            return;
+
+        }
+
+
+        const team =
+            getCurrentTeam();
+
+
+        if (
+            !confirm(
+                'Delete "' +
+                team.name +
+                '" and all its players?'
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        teams =
+            teams.filter(
+                t => t.id !== currentId
+            );
+
+
+        currentId =
+            teams[0].id;
+
+
+        lastResult = null;
+
+        saveTeams();
+
+        render();
+
+        renderResults();
+
+    }
+);
+
+
+/* =========================================================
+   DUPLICATE TEAM
+   ========================================================= */
+
+document
+.getElementById("duplicateTeam")
+.addEventListener(
+    "click",
+    function() {
+
+        const original =
+            getCurrentTeam();
+
+
+        const copy =
+            JSON.parse(
+                JSON.stringify(original)
+            );
+
+
+        copy.id =
+            createId("team");
+
+
+        copy.name =
+            original.name + " Copy";
+
+
+        copy.history = [];
+
+
+        copy.players.forEach(
+            player => {
+                player.id =
+                    createId("player");
+            }
+        );
+
+
+        teams.push(copy);
+
+        currentId = copy.id;
+
+        lastResult = null;
+
+        saveTeams();
+
+        render();
+
+        renderResults();
+
+        showMessage(
+            "Squad duplicated."
+        );
+
+    }
+);
+
+
+/* =========================================================
+   CLEAR HISTORY
+   ========================================================= */
+
+document
+.getElementById("clearHistory")
+.addEventListener(
+    "click",
+    function() {
+
+        if (
+            !confirm(
+                "Clear this squad's pairing history?"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        getCurrentTeam().history = [];
+
+        saveTeams();
+
+        renderSummary();
+
+        showMessage(
+            "Pairing history cleared."
+        );
+
+    }
+);
+
+
+/* =========================================================
+   CLEAR SQUAD
+   ========================================================= */
+
+document
+.getElementById("clearSquad")
+.addEventListener(
+    "click",
+    function() {
+
+        const team =
+            getCurrentTeam();
+
+
+        if (
+            !confirm(
+                'Delete all players from "' +
+                team.name +
+                '"?'
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        team.players = [];
+
+        team.history = [];
+
+        lastResult = null;
+
+        saveTeams();
+
+        render();
+
+        renderResults();
+
+        showMessage(
+            "Squad cleared."
+        );
+
+    }
+);
+
+
+/* =========================================================
+   GENERATE
+   ========================================================= */
+
+document
+.getElementById("generate")
+.addEventListener(
+    "click",
+    generateTeams
+);
+
+
+/* =========================================================
+   RESET RESULTS
+   ========================================================= */
+
+document
+.getElementById("resetResults")
+.addEventListener(
+    "click",
+    function() {
+
+        lastResult = null;
+
+        renderResults();
+
+        showMessage("");
+
+    }
+);
+
+
+/* =========================================================
+   COPY
+   ========================================================= */
+
+document
+.getElementById("copyTeams")
+.addEventListener(
+    "click",
+    copyTeams
+);
+
+
+/* =========================================================
+   SHARE
+   ========================================================= */
+
+document
+.getElementById("shareTeams")
+.addEventListener(
+    "click",
+    shareTeams
+);
+
+
+/* =========================================================
+   PLAYER EDITING
+   ========================================================= */
+
+document
+.getElementById("playerList")
+.addEventListener(
+    "change",
+    function(event) {
+
+        const row =
+            event.target.closest("tr");
+
+
+        if (!row) return;
+
+
+        const player =
+            getCurrentTeam()
+            .players
+            .find(
+                p => p.id === row.dataset.id
+            );
+
+
+        if (!player) return;
+
+
+        if (
+            event.target.classList.contains(
+                "edit-name"
+            )
+        ) {
+
+            const value =
+                event.target.value.trim();
+
+
+            if (value) {
+
+                player.name = value;
+
+            }
+
+        }
+
+
+        if (
+            event.target.classList.contains(
+                "edit-position"
+            )
+        ) {
+
+            player.position =
+                event.target.value;
+
+        }
+
+
+        if (
+            event.target.classList.contains(
+                "edit-rating"
+            )
+        ) {
+
+            player.rating =
+                Math.max(
+                    1,
+                    Math.min(
+                        100,
+                        Number(
+                            event.target.value
+                        ) || 1
+                    )
+                );
+
+        }
+
+
+        if (
+            event.target.classList.contains(
+                "edit-number"
+            )
+        ) {
+
+            player.number =
+                Number(
+                    event.target.value
+                ) || "";
+
+        }
+
+
+        if (
+            event.target.classList.contains(
+                "edit-status"
+            )
+        ) {
+
+            player.status =
+                event.target.value;
+
+        }
+
+
+        saveTeams();
+
+        lastResult = null;
+
+        renderPlayers();
+
+        renderSummary();
+
+        renderResults();
+
+    }
+);
+
+
+/* =========================================================
+   DELETE PLAYER
+   ========================================================= */
+
+document
+.getElementById("playerList")
+.addEventListener(
+    "click",
+    function(event) {
+
+        if (
+            !event.target.classList.contains(
+                "delete-player"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        const row =
+            event.target.closest("tr");
+
+
+        if (!row) return;
+
+
+        const team =
+            getCurrentTeam();
+
+
+        const player =
+            team.players.find(
+                p => p.id === row.dataset.id
+            );
+
+
+        if (!player) return;
+
+
+        if (
+            !confirm(
+                "Delete " +
+                player.name +
+                "?"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        team.players =
+            team.players.filter(
+                p => p.id !== player.id
+            );
+
+
+        lastResult = null;
+
+        saveTeams();
+
+        render();
+
+        renderResults();
+
+    }
+);
+
+
+/* =========================================================
+   START APP
+   ========================================================= */
+
+render();
+
+renderResults();
+
 </script>
+
 </body>
 </html>
