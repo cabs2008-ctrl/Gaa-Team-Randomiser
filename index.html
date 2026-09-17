@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1769aa">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>GAA Team Randomiser</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,sans-serif;background:#f3f5f7;color:#17202a}
+  .app{max-width:900px;margin:auto;padding:16px}
+  h1{margin:0 0 6px;font-size:28px}
+  h2{margin:0 0 12px}
+  .sub{color:#5d6873;margin-bottom:16px}
+  .card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  input,select,button{font:inherit}
+  input,select{width:100%;padding:11px;border:1px solid #cbd2d9;border-radius:9px;background:#fff}
+  button{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}
+  .primary{background:#1769aa;color:white}
+  .secondary{background:#e9eef2;color:#17202a}
+  .danger{background:#b42318;color:#fff}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .small{font-size:13px;color:#66727e}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:9px 6px;border-bottom:1px solid #e5e8eb;text-align:left}
+  th{font-size:13px;color:#66727e}
+  .teams{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .team{border:2px solid #d7dde3;border-radius:12px;padding:12px}
+  .team h3{margin:0 0 8px}
+  .player{padding:7px 0;border-bottom:1px solid #eee}
+  .player:last-child{border-bottom:0}
+  .pill{display:inline-block;padding:3px 7px;border-radius:20px;background:#edf2f6;font-size:12px;margin-left:5px}
+  .notice{padding:10px;border-radius:9px;background:#fff7df;margin-top:10px}
+  .success{background:#eaf7ee}
+  @media(max-width:650px){.grid,.teams{grid-template-columns:1fr}.app{padding:10px}h1{font-size:24px}}
+</style>
+
+<script>
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
+</head>
+<body>
+<div class="app">
+  <h1>GAA Team Randomiser</h1>
+  <div class="sub">Build two balanced teams, generate new combinations, and share them.</div>
+
+  <div class="card">
+    <h2>1. Squad</h2>
+    <div class="grid">
+      <div>
+        <label>Player name</label>
+        <input id="name" placeholder="e.g. John Murphy">
+      </div>
+      <div>
+        <label>Position</label>
+        <select id="position">
+          <option>Goalkeeper</option><option>Defender</option><option>Midfielder</option><option>Forward</option>
+        </select>
+      </div>
+      <div>
+        <label>Rating (1–10)</label>
+        <input id="rating" type="number" min="1" max="10" value="5">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="addPlayer()">Add Player</button>
+      <button class="secondary" onclick="loadExample()">Load Example Squad</button>
+      <button class="danger" onclick="clearSquad()">Clear Squad</button>
+    </div>
+    <div id="squadCount" class="small"></div>
+    <div id="squadTable"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Team settings</h2>
+    <div class="grid">
+      <div>
+        <label>Players per team</label>
+        <select id="teamSize">
+          <option value="5">5</option><option value="7">7</option><option value="9">9</option>
+          <option value="11">11</option><option value="13">13</option><option value="15" selected>15</option>
+        </select>
+      </div>
+      <div>
+        <label>Balance by</label>
+        <select id="balanceMode">
+          <option value="positionRating">Position + Rating</option>
+          <option value="position">Position only</option>
+          <option value="rating">Rating only</option>
+          <option value="random">Pure random</option>
+        </select>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="generateTeams()">Generate Teams</button>
+      <button class="secondary" onclick="copyTeams()">Copy Teams</button>
+      <button class="secondary" onclick="shareTeams()">Share to WhatsApp / Apps</button>
+    </div>
+    <div id="message"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. Teams</h2>
+    <div id="teams" class="teams">
+      <div class="small">Add your squad and press Generate Teams.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4. Previous combinations</h2>
+    <div class="small">The app remembers recent pairings on this device and penalises repeated pairings when generating again.</div>
+    <div id="history"></div>
+    <div class="actions"><button class="secondary" onclick="clearHistory()">Clear Combination History</button></div>
+  </div>
+</div>
+
+<script>
+let squad = JSON.parse(localStorage.getItem('gaaSquad') || '[]');
+let history = JSON.parse(localStorage.getItem('gaaHistory') || '[]');
+let currentTeams = null;
+
+const positions = ["Goalkeeper","Defender","Midfielder","Forward"];
+
+function save(){localStorage.setItem('gaaSquad',JSON.stringify(squad));localStorage.setItem('gaaHistory',JSON.stringify(history));}
+
+function addPlayer(){
+  const name=document.getElementById('name').value.trim();
+  const position=document.getElementById('position').value;
+  const rating=Math.max(1,Math.min(10,Number(document.getElementById('rating').value)||5));
+  if(!name){alert("Enter a player name.");return;}
+  squad.push({id:Date.now()+Math.random(),name,position,rating});
+  document.getElementById('name').value="";
+  save(); renderSquad();
+}
+
+function removePlayer(id){
+  squad=squad.filter(p=>p.id!==id); save(); renderSquad();
+}
+
+function loadExample(){
+  const names=["Aidan","Ben","Ciaran","Darragh","Eoin","Fionn","Gavin","Jack","James","Liam","Mark","Niall","Oisin","Paul","Ronan","Sean","Tom","Conor","Brian","David","Kevin","Luke","Mikey","Noel","Padraig","Ryan","Sam","Shane","Cathal","Colm"];
+  squad=names.map((name,i)=>({id:Date.now()+i,name,position:positions[i%4],rating:5+(i%6===0?2:i%3===0?1:0)}));
+  save();renderSquad();
+}
+
+function clearSquad(){if(confirm("Clear the entire squad?")){squad=[];save();renderSquad();}}
+function clearHistory(){history=[];save();renderHistory();}
+
+function renderSquad(){
+  document.getElementById('squadCount').textContent=`${squad.length} player${squad.length===1?'':'s'} in squad`;
+  const div=document.getElementById('squadTable');
+  if(!squad.length){div.innerHTML='<p class="small">No players added yet.</p>';return;}
+  div.innerHTML=`<table><tr><th>Player</th><th>Position</th><th>Rating</th><th></th></tr>`+
+    squad.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.position}</td><td>${p.rating}</td><td><button class="danger" style="padding:6px 9px" onclick="removePlayer(${p.id})">Remove</button></td></tr>`).join('')+
+    '</table>';
+}
+
+function pairKey(a,b){return [a,b].sort().join('|');}
+
+function scoreSplit(A,B,mode){
+  let score=0;
+  if(mode==='rating'||mode==='positionRating'){
+    const ar=A.reduce((s,p)=>s+p.rating,0), br=B.reduce((s,p)=>s+p.rating,0);
+    score += Math.abs(ar-br)*8;
+  }
+  if(mode==='position'||mode==='positionRating'){
+    for(const pos of positions){
+      const ac=A.filter(p=>p.position===pos).length, bc=B.filter(p=>p.position===pos).length;
+      score += Math.abs(ac-bc)*18;
+    }
+  }
+  if(history.length){
+    const past=new Set(history);
+    for(const a of A) for(const b of B) if(past.has(pairKey(a.id,b.id))) score+=10;
+  }
+  return score;
+}
+
+function generateTeams(){
+  const size=Number(document.getElementById('teamSize').value);
+  const mode=document.getElementById('balanceMode').value;
+  if(squad.length < size*2){showMsg(`You need at least ${size*2} players for two teams of ${size}. You currently have ${squad.length}.`);return;}
+  let players=[...squad].sort(()=>Math.random()-.5);
+  let best=null,bestScore=Infinity;
+  const iterations=mode==='random'?1:3000;
+  for(let i=0;i<iterations;i++){
+    players=[...squad].sort(()=>Math.random()-.5);
+    const A=players.slice(0,size),B=players.slice(size,size*2);
+    const sc=scoreSplit(A,B,mode);
+    if(sc<bestScore){bestScore=sc;best={A,B};}
+  }
+  currentTeams=best;
+  const newPairs=best.A.flatMap(a=>best.B.map(b=>pairKey(a.id,b.id)));
+  history=[...history,...newPairs].slice(-3000);
+  save();renderTeams();renderHistory();
+  showMsg("New teams generated. Repeated pairings are penalised so combinations change over time.","success");
+}
+
+function renderTeams(){
+  if(!currentTeams)return;
+  document.getElementById('teams').innerHTML=[['Team A',currentTeams.A],['Team B',currentTeams.B]].map(([title,arr])=>{
+    const total=arr.reduce((s,p)=>s+p.rating,0);
+    return `<div class="team"><h3>${title}</h3><div class="small">Rating total: ${total}</div>`+
+      arr.map((p,i)=>`<div class="player"><b>${i+1}. ${esc(p.name)}</b><span class="pill">${p.position}</span><span class="pill">${p.rating}/10</span></div>`).join('')+
+      '</div>';
+  }).join('');
+}
+
+function renderHistory(){
+  const div=document.getElementById('history');
+  const recent=history.slice(-10);
+  div.innerHTML=recent.length?`<p class="small">${recent.length} recent pairing records stored. The more you generate, the more the app tries to avoid repeating player-v-player combinations.</p>`:
+    '<p class="small">No history yet.</p>';
+}
+
+function showMsg(t,cls='notice'){document.getElementById('message').innerHTML=`<div class="notice ${cls}">${esc(t)}</div>`;}
+
+function teamText(){
+  if(!currentTeams)return "Generate teams first.";
+  const make=(name,a)=>name+"\\n"+a.map((p,i)=>`${i+1}. ${p.name} — ${p.position}`).join("\\n");
+  return make("TEAM A",currentTeams.A)+"\\n\\n"+make("TEAM B",currentTeams.B);
+}
+
+async function copyTeams(){
+  const text=teamText();
+  try{await navigator.clipboard.writeText(text);showMsg("Teams copied to clipboard. You can paste them into WhatsApp.","success");}
+  catch(e){prompt("Copy the teams from here:",text);}
+}
+
+async function shareTeams(){
+  const text=teamText();
+  if(navigator.share){try{await navigator.share({title:"GAA Teams",text});}catch(e){}}
+  else {copyTeams();}
+}
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+renderSquad();renderHistory();
+</script>
+</body>
+</html>
