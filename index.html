@@ -2483,5 +2483,41 @@ renderResults();
 
 </script>
 
+
+<style>
+/* --- Simple mobile layout (22 Dec 2026) --- */
+header{padding:14px 12px !important}
+header h1{font-size:22px !important;margin:0}
+header p{display:none}
+main{padding:10px !important;padding-bottom:92px !important}
+.card{padding:12px !important;margin-bottom:10px !important;border-radius:14px}
+.card>h2{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0 !important;padding:6px 2px;font-size:17px}
+.card>h2::after{content:"▾";font-size:20px;color:#176437}
+.card.closed>h2::after{content:"▸"}
+.card.closed>*:not(h2){display:none !important}
+#stickyGenerate{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;background:#10231a;color:#fff;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.team-management{grid-template-columns:1fr !important}
+#teamSelect{font-size:18px;font-weight:700;min-height:52px}
+</style>
+<script>
+(function(){
+  var titles={"Team Management":"My Teams","Add Player":"Add a Player","Team Settings":"Generate Teams","Current Squad Summary":"Squad Summary"};
+  var closedByDefault={"Add a Player":true,"Squad Players":true,"Squad Summary":true};
+  document.querySelectorAll(".card").forEach(function(card){
+    var h=card.querySelector(":scope > h2"); if(!h) return;
+    var label=h.textContent.trim().replace(/\s+/g," ");
+    Object.keys(titles).forEach(function(k){ if(label.indexOf(k)===0){ h.childNodes[0].textContent=titles[k]; label=titles[k]; }});
+    if(label.indexOf("Squad Players")===0) label="Squad Players";
+    if(closedByDefault[label]) card.classList.add("closed");
+    h.addEventListener("click",function(){ card.classList.toggle("closed"); });
+  });
+  var b=document.createElement("button"); b.id="stickyGenerate"; b.textContent="🎲 Randomise Teams";
+  b.addEventListener("click",function(){
+    var g=document.getElementById("generate"); if(g) g.click();
+    setTimeout(function(){ var r=document.getElementById("results"); if(r) r.scrollIntoView({behavior:"smooth",block:"start"}); },80);
+  });
+  document.body.appendChild(b);
+})();
+</script>
 </body>
 </html>
