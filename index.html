@@ -358,6 +358,34 @@ footer {
         font-size:11px;
     }
 }
+
+/* --- Readability tidy-up (21 Dec 2026) --- */
+:root{color-scheme:light}
+input,select,textarea{color:#10231a !important;background:#ffffff !important;font-size:16px}
+select option{color:#10231a;background:#ffffff}
+.player-table{font-size:15px;min-width:760px}
+.player-table th{color:#10231a;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.player-table td{padding:9px 6px}
+.player-table input,.player-table select{padding:10px 8px;font-size:15px;font-weight:600;border:1.5px solid #9db8a8;min-height:44px}
+.player-table .edit-name{font-weight:700;min-width:150px}
+.player-table .edit-position{min-width:140px}
+.player-table .edit-status{min-width:135px}
+.player-table .edit-rating,.player-table .edit-number{min-width:76px;text-align:center}
+@media(max-width:700px){
+  .player-table{min-width:0}
+  .player-table thead{display:none}
+  .player-table,.player-table tbody,.player-table tr,.player-table td{display:block;width:100%}
+  .player-table tr{border:1.5px solid #cbd5cf;border-radius:14px;padding:12px;margin-bottom:12px;background:#fbfdfb}
+  .player-table td{border:0;padding:6px 0}
+  .player-table td::before{display:block;font-size:12px;font-weight:700;color:#435149;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+  .player-table td:nth-child(1)::before{content:"Name"}
+  .player-table td:nth-child(2)::before{content:"Position"}
+  .player-table td:nth-child(3)::before{content:"Rating"}
+  .player-table td:nth-child(4)::before{content:"Jersey number"}
+  .player-table td:nth-child(5)::before{content:"Status"}
+  .player-table td:nth-child(6)::before{content:""}
+  .player-table .delete-player{width:100%;min-height:44px}
+}
 </style>
 </head>
 
