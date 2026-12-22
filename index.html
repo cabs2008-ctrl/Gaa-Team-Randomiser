@@ -2498,6 +2498,14 @@ main{padding:10px !important;padding-bottom:92px !important}
 #stickyGenerate{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;background:#10231a;color:#fff;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .team-management{grid-template-columns:1fr !important}
 #teamSelect{font-size:18px;font-weight:700;min-height:52px}
+.simple-toggle{display:block;width:100%;margin-top:10px;padding:10px;border:0;border-radius:10px;background:#eef3ef;color:#176437;font-size:15px;font-weight:700;cursor:pointer;text-align:left}
+.my-teams-card:not(.show-manage) .team-management>div:nth-child(2),
+.my-teams-card:not(.show-manage) .team-management>button,
+.my-teams-card:not(.show-manage)>.actions,
+.my-teams-card:not(.show-manage)>.notice{display:none !important}
+.generate-card:not(.show-more) .team-settings>div:nth-child(2),
+.generate-card:not(.show-more)>.actions{display:none !important}
+footer{display:none}
 </style>
 <script>
 (function(){
@@ -2510,6 +2518,22 @@ main{padding:10px !important;padding-bottom:92px !important}
     if(label.indexOf("Squad Players")===0) label="Squad Players";
     if(closedByDefault[label]) card.classList.add("closed");
     h.addEventListener("click",function(){ card.classList.toggle("closed"); });
+  });
+  document.querySelectorAll(".card").forEach(function(card){
+    var h=card.querySelector(":scope > h2"); if(!h) return;
+    var label=h.textContent.trim().replace(/\s+/g," ");
+    if(label==="My Teams"){
+      card.classList.add("my-teams-card");
+      var t=document.createElement("button"); t.className="simple-toggle"; t.textContent="Manage teams ▸";
+      t.addEventListener("click",function(){ card.classList.toggle("show-manage"); t.textContent=card.classList.contains("show-manage")?"Manage teams ▾":"Manage teams ▸"; });
+      card.appendChild(t);
+    }
+    if(label==="Generate Teams"){
+      card.classList.add("generate-card");
+      var m=document.createElement("button"); m.className="simple-toggle"; m.textContent="More options ▸";
+      m.addEventListener("click",function(){ card.classList.toggle("show-more"); m.textContent=card.classList.contains("show-more")?"More options ▾":"More options ▸"; });
+      card.appendChild(m);
+    }
   });
   var b=document.createElement("button"); b.id="stickyGenerate"; b.textContent="🎲 Randomise Teams";
   b.addEventListener("click",function(){
